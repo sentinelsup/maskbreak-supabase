@@ -1,0 +1,19 @@
+name: Test a fresh Supabase signup
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  signup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [watch, enforce]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 2.75.0
+      - name: Run real Auth and the signed Edge Function
+        run: bash tests/fresh-project.sh "${{ matrix.mode }}"

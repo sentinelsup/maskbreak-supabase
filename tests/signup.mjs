@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+
+const [configFile, mode] = process.argv.slice(2);
+const config = JSON.parse(await readFile(configFile, 'utf8'));
+const base = new URL(config.API_URL);
+assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname));
+const headers = { apikey: config.ANON_KEY, 'Content-Type': 'application/json' };
+const hook = await fetch(new URL('/functions/v1/screen-signup', base), { method: 'POST', headers, body: '{}' });
+assert.equal(hook.status, 401, 'the unsigned hook must refuse the request');
+for (const token of ['test_clean', 'test_proxy']) {
+    const email = 'pilot-' + randomUUID() + '@example.com';
+    const response = await fetch(new URL('/auth/v1/signup', base), {
+        method: 'POST', headers,
+        body: JSON.stringify({ email, password: randomUUID(), data: { maskbreak: { token } } })
+    });
+    const data = await response.json();
+    if (mode === 'enforce' && token === 'test_proxy') {
+        assert.ok(!response.ok, 'the known proxy sandbox signup should be held out in enforce mode');
+        assert.match(data.msg || data.message || '', /Sign-up unavailable from this connection/);
+    } else {
+        assert.equal(response.status, 200, 'Supabase should create this test user');
+        assert.equal((data.user || data).email, email);
+    }
+    console.log(mode, token, 'signup HTTP', response.status);
+}
