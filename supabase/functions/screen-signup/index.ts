@@ -17,10 +17,10 @@ Deno.serve(async (req) => {
   const verdict = await checkVisitor(user.user_metadata?.maskbreak, user.email);
 
   if (MODE === "enforce" && verdict?.decision === "block") {
-    // Supabase surfaces this to the client and aborts the signup.
+    // Refuse this signup. The client error wording depends on the Auth version.
     return new Response(JSON.stringify({
       error: { http_code: 403, message: "Sign-up unavailable from this connection." },
-    }), { status: 200, headers: { "Content-Type": "application/json" } });
+    }), { status: 403, headers: { "Content-Type": "application/json" } });
   }
   // Watch mode, no verdict (outage), allow or review: the signup goes ahead.
   return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });

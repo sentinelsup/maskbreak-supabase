@@ -16,12 +16,19 @@ for (const token of ['test_clean', 'test_proxy']) {
         body: JSON.stringify({ email, password: randomUUID(), data: { maskbreak: { token } } })
     });
     const data = await response.json();
-    if (mode === 'enforce' && token === 'test_proxy') {
+    const blocked = mode === 'enforce' && token === 'test_proxy';
+    if (blocked) {
         assert.ok(!response.ok, 'the known proxy sandbox signup should be held out in enforce mode');
-        assert.match(data.msg || data.message || '', /Sign-up unavailable from this connection/);
+        assert.match(data.msg || data.message || '', /Sign-up unavailable from this connection|Unexpected status code returned from hook: 403/);
     } else {
         assert.equal(response.status, 200, 'Supabase should create this test user');
         assert.equal((data.user || data).email, email);
     }
+    const admin = await fetch(new URL('/auth/v1/admin/users', base), {
+        headers: { apikey: config.SERVICE_ROLE_KEY, Authorization: 'Bearer ' + config.SERVICE_ROLE_KEY }
+    });
+    assert.equal(admin.status, 200);
+    const { users } = await admin.json();
+    assert.equal(users.some(user => user.email === email), !blocked, 'persisted Auth user matches policy');
     console.log(mode, token, 'signup HTTP', response.status);
 }
