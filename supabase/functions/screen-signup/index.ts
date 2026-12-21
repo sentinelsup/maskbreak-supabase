@@ -14,9 +14,11 @@ Deno.serve(async (req) => {
   }
 
   const user = payload.user ?? {};
-  const verdict = await checkVisitor(user.user_metadata?.maskbreak, user.email);
+  // Opt in only for the repeat signup report. Use the ID assigned by Auth.
+  const accountId = Deno.env.get("MASKBREAK_LINK_SIGNUPS") === "true" ? user.id : undefined;
+  const verdict = await checkVisitor(user.user_metadata?.maskbreak, user.email, accountId);
 
-  if (MODE === "enforce" && verdict?.decision === "block") {
+  if (MODE === "enforce" && (verdict?.decision === "block" || verdict?.test || verdict?.sandbox || verdict?.sample)) {
     // Refuse this signup. The client error wording depends on the Auth version.
     return new Response(JSON.stringify({
       error: { http_code: 403, message: "Sign-up unavailable from this connection." },

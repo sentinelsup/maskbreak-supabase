@@ -1,10 +1,10 @@
 // supabase/functions/_shared/maskbreak.ts
 export const MODE = Deno.env.get("MASKBREAK_MODE") ?? "watch"; // "watch" | "enforce"
 
-type Evidence = { token?: string | null; fingerprintEventId?: string | null; tz?: string | null };
+type Evidence = { token?: string | null; fingerprintEventId?: string | null; tz?: string | null; browserProbe?: string | null };
 
 // Returns the verdict, or null when there is none. Never throws.
-export async function checkVisitor(ev: Evidence | null | undefined, email?: string) {
+export async function checkVisitor(ev: Evidence | null | undefined, email?: string, accountId?: string) {
   let result: Record<string, any> | null = null;
   try {
     const res = await fetch("https://maskbreak.com/v1/evaluate", {
@@ -15,9 +15,11 @@ export async function checkVisitor(ev: Evidence | null | undefined, email?: stri
       },
       body: JSON.stringify({
         event: "signup",
+        accountId,
         token: ev?.token || "",
         fingerprintEventId: ev?.fingerprintEventId || undefined,
         tz: ev?.tz || undefined,
+        browserProbe: ev?.browserProbe || undefined,
         email: typeof email === "string" ? email : undefined,
       }),
       // Supabase is waiting on this, and so is a person at a spinner.

@@ -16,9 +16,10 @@ for (const token of ['test_clean', 'test_proxy']) {
         body: JSON.stringify({ email, password: randomUUID(), data: { maskbreak: { token } } })
     });
     const data = await response.json();
-    const blocked = mode === 'enforce' && token === 'test_proxy';
+    // Both fixtures use the public sandbox key. Even a clean test result is never live approval.
+    const blocked = mode === 'enforce';
     if (blocked) {
-        assert.ok(!response.ok, 'the known proxy sandbox signup should be held out in enforce mode');
+        assert.ok(!response.ok, 'enforce mode must refuse every sandbox verdict');
         assert.match(data.msg || data.message || '', /Sign-up unavailable from this connection|Unexpected status code returned from hook: 403/);
     } else {
         assert.equal(response.status, 200, 'Supabase should create this test user');
