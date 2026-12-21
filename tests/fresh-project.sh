@@ -4,7 +4,7 @@ set -euo pipefail
 mode=${1:-watch}
 case "$mode" in watch|enforce) ;; *) exit 2 ;; esac
 source_dir=$(cd "$(dirname "$0")/.." && pwd)
-node --experimental-default-type=module "$source_dir/tests/browser.mjs"
+node "$source_dir/tests/browser.mjs"
 scratch=$(mktemp -d)
 cd "$scratch"
 supabase init
