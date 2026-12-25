@@ -7,7 +7,13 @@ const config = JSON.parse(await readFile(configFile, 'utf8'));
 const base = new URL(config.API_URL);
 assert.ok(['127.0.0.1', 'localhost'].includes(base.hostname));
 const headers = { apikey: config.ANON_KEY, 'Content-Type': 'application/json' };
-const hook = await fetch(new URL('/functions/v1/screen-signup', base), { method: 'POST', headers, body: '{}' });
+// The function can start a few seconds after the rest. Until then the gateway answers 502 or 503.
+let hook;
+for (let i = 0; i < 30; i++) {
+    hook = await fetch(new URL('/functions/v1/screen-signup', base), { method: 'POST', headers, body: '{}' });
+    if (![502, 503].includes(hook.status)) break;
+    await new Promise(resolve => setTimeout(resolve, 1000));
+}
 assert.equal(hook.status, 401, 'the unsigned hook must refuse the request');
 for (const token of ['test_clean', 'test_proxy']) {
     const email = 'pilot-' + randomUUID() + '@example.com';
