@@ -2,7 +2,7 @@
 
 This starter adds a signed Before User Created hook to Supabase Auth. It starts in watch mode. A visitor can still sign up during a Maskbreak outage. An unsigned or incorrectly signed hook request receives HTTP 401.
 
-[Public starter on GitHub](https://github.com/sentinelsup/maskbreak-supabase) · [Run the signup checks](https://github.com/sentinelsup/maskbreak-supabase/actions/workflows/signup.yml)
+[Public starter on GitHub](https://github.com/maskbreak-labs/maskbreak-supabase) · [Run the signup checks](https://github.com/maskbreak-labs/maskbreak-supabase/actions/workflows/signup.yml)
 
 ## Install
 
